@@ -1,0 +1,5 @@
+venv/
+__pycache__/
+*.pyc
+stage1_report.csv
+stage2_report.csv
