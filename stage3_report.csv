@@ -1,0 +1,3 @@
+package,function,verdict,reason
+requests,get,SAFE,No signature changes detected for parameters currently in use.
+requests,post,SAFE,No signature changes detected for parameters currently in use.

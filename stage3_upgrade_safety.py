@@ -290,6 +290,9 @@ def main():
         required=True,
         help="User's own source code directory (from Stage 2)",
     )
+    parser.add_argument(
+        "--output", "-o", default="stage3_report.csv", help="Path for output CSV"
+    )
     args = parser.parse_args()
 
     local_names = get_package_local_names(args.source_dir, args.package)
@@ -339,9 +342,8 @@ def main():
     print("-" * 100)
 
     any_breaking = False
+    csv_rows = []
     for func_name in sorted(used_functions):
-        # Name-based match: find any old/new API entry ending in this name
-        # (handles both bare functions like "get" and "Session.get")
         old_matches = {
             k: v
             for k, v in old_api.items()
@@ -354,29 +356,58 @@ def main():
         }
 
         if not old_matches:
-            print(
-                f"{func_name:<20}{'UNKNOWN':<18}Could not locate this function in old version's source (possibly re-exported)."
+            reason = "Could not locate this function in old version's source (possibly re-exported)."
+            print(f"{func_name:<20}{'UNKNOWN':<18}{reason}")
+            csv_rows.append(
+                {
+                    "package": args.package,
+                    "function": func_name,
+                    "verdict": "UNKNOWN",
+                    "reason": reason,
+                }
             )
             continue
 
         if not new_matches:
-            print(
-                f"{func_name:<20}{'BREAKING':<18}Function/method removed entirely in {args.new_version}."
-            )
+            reason = f"Function/method removed entirely in {args.new_version}."
+            print(f"{func_name:<20}{'BREAKING':<18}{reason}")
             any_breaking = True
+            csv_rows.append(
+                {
+                    "package": args.package,
+                    "function": func_name,
+                    "verdict": "BREAKING",
+                    "reason": reason,
+                }
+            )
             continue
 
-        # Compare against the first match found in each (name-based heuristic, documented limitation)
         old_sig = next(iter(old_matches.values()))
         new_sig = next(iter(new_matches.values()))
         concerns = compare_signatures(old_sig, new_sig)
 
         if concerns:
-            print(f"{func_name:<20}{'LIKELY BREAKING':<18}{'; '.join(concerns)}")
+            reason = "; ".join(concerns)
+            print(f"{func_name:<20}{'LIKELY BREAKING':<18}{reason}")
             any_breaking = True
+            csv_rows.append(
+                {
+                    "package": args.package,
+                    "function": func_name,
+                    "verdict": "LIKELY BREAKING",
+                    "reason": reason,
+                }
+            )
         else:
-            print(
-                f"{func_name:<20}{'SAFE':<18}No signature changes detected for parameters currently in use."
+            reason = "No signature changes detected for parameters currently in use."
+            print(f"{func_name:<20}{'SAFE':<18}{reason}")
+            csv_rows.append(
+                {
+                    "package": args.package,
+                    "function": func_name,
+                    "verdict": "SAFE",
+                    "reason": reason,
+                }
             )
 
     print()
@@ -390,6 +421,17 @@ def main():
             f"[*] Upgrade {args.package} {args.old_version} -> {args.new_version}: "
             f"no breaking changes detected in functions your code actually uses."
         )
+
+    if csv_rows:
+        import csv as csv_module
+
+        with open(args.output, "w", newline="", encoding="utf-8") as f:
+            writer = csv_module.DictWriter(
+                f, fieldnames=["package", "function", "verdict", "reason"]
+            )
+            writer.writeheader()
+            writer.writerows(csv_rows)
+        print(f"[*] CSV report written to: {args.output}")
 
 
 if __name__ == "__main__":
