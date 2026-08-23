@@ -1,3 +1,16 @@
 package,function,verdict,reason
-requests,get,SAFE,No signature changes detected for parameters currently in use.
-requests,post,SAFE,No signature changes detected for parameters currently in use.
+bleach,clean,SAFE,No signature changes detected for parameters currently in use.
+bleach,linkify,SAFE,No signature changes detected for parameters currently in use.
+Flask,Blueprint,UNKNOWN,Could not locate this function in old version's source.
+Flask,Flask,UNKNOWN,Could not locate this function in old version's source.
+Flask,_get_current_object,UNKNOWN,Could not locate this function in old version's source.
+Flask,abort,UNKNOWN,Could not locate this function in old version's source.
+Flask,flash,SAFE,No signature changes detected for parameters currently in use.
+Flask,jsonify,SAFE,No signature changes detected for parameters currently in use.
+Flask,make_response,SAFE,No signature changes detected for parameters currently in use.
+Flask,redirect,UNKNOWN,Could not locate this function in old version's source.
+Flask,render_template,SAFE,No signature changes detected for parameters currently in use.
+Flask,url_for,SAFE,No signature changes detected for parameters currently in use.
+Markdown,markdown,SAFE,No signature changes detected for parameters currently in use.
+Werkzeug,check_password_hash,SAFE,No signature changes detected for parameters currently in use.
+Werkzeug,generate_password_hash,SAFE,No signature changes detected for parameters currently in use.
